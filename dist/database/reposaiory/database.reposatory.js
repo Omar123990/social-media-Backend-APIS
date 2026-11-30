@@ -19,13 +19,16 @@ class DatabaseRepository {
         }
         return query;
     }
-    findAll({ filter, select, populate, }) {
+    findAll({ filter, select, populate, sort, }) {
         let query = this.model.find(filter);
         if (select) {
             query = query.select(select);
         }
         if (populate) {
             query = query.populate(populate);
+        }
+        if (sort) {
+            query = query.sort(sort);
         }
         return query;
     }

@@ -13,12 +13,16 @@ const database_connection_1 = require("./database/database.connection");
 const redis_service_1 = require("./common/service/redis.service");
 const user_controller_1 = __importDefault(require("./module/user/user.controller"));
 const follow_controller_1 = __importDefault(require("./module/follow/follow.controller"));
+const post_controller_1 = __importDefault(require("./module/post/post.controller"));
+const comment_controller_1 = __importDefault(require("./module/comment/comment.controller"));
 exports.app = (0, express_1.default)();
 exports.app.use((0, cors_1.default)({ origin: "*" }));
 exports.app.use(express_1.default.json());
 exports.app.use("/auth", auth_controller_1.default);
 exports.app.use("/user", user_controller_1.default);
 exports.app.use("/follow", follow_controller_1.default);
+exports.app.use("/post", post_controller_1.default);
+exports.app.use("/comment", comment_controller_1.default);
 exports.app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
 });

@@ -1,4 +1,10 @@
-import { Model, PopulateOptions, QueryFilter, UpdateQuery } from "mongoose";
+import {
+  Model,
+  PopulateOptions,
+  QueryFilter,
+  SortOrder,
+  UpdateQuery,
+} from "mongoose";
 import { IUser } from "../../common/types/user.type";
 import { ConflictException } from "../../common/exceptions/error.exception";
 
@@ -33,10 +39,12 @@ export class DatabaseRepository<TRaw> {
     filter,
     select,
     populate,
+    sort,
   }: {
     filter: QueryFilter<TRaw>;
     select?: string | null;
     populate?: PopulateOptions | PopulateOptions[] | undefined;
+    sort?: Record<string, SortOrder>;
   }) {
     let query = this.model.find(filter);
     if (select) {
@@ -44,6 +52,9 @@ export class DatabaseRepository<TRaw> {
     }
     if (populate) {
       query = query.populate(populate);
+    }
+    if (sort) {
+      query = query.sort(sort);
     }
     return query;
   }
