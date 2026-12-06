@@ -16,4 +16,5 @@ export interface IUser {
   avatar?: string;
   bio?: string;
   userName: string ;
+  image?:string;
 }

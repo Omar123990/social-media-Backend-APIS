@@ -13,6 +13,9 @@ const postSchema = new Schema<IPost>(
       required: true,
       trim: true,
     },
+    image: {
+      type: String,
+    },
   },
   { timestamps: true },
 );

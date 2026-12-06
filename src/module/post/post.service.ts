@@ -6,11 +6,14 @@ import {
   UnauthorizedException,
 } from "../../common/exceptions/error.exception";
 import { IPost } from "../../common/types/post.type";
+import { S3Service } from "../../common/service/cloud.service";
 import { PostModel } from "../../database/model/post.model";
 import { DatabaseRepository } from "../../database/reposaiory/database.reposatory";
+import { multerEnum } from "../../common/utility/multer";
 
 export class PostService {
   private readonly postRepo = new DatabaseRepository<IPost>(PostModel);
+  private readonly s3Service = new S3Service();
 
   private getUserId(userId: string | undefined): string {
     if (!userId) {
@@ -29,15 +32,26 @@ export class PostService {
     return postId;
   }
 
-  public async createPost(userId: string | undefined, content: string) {
+  public async createPost(
+    userId: string | undefined,
+    content: string,
+    file?: Express.Multer.File,
+  ) {
     const ownerId = this.getUserId(userId);
-    let post = await this.postRepo.create({
+    const image = file
+      ? await this.s3Service.uploadAsset({
+          file,
+          storageKey: multerEnum.MemoryStorage,
+          path: "posts",
+          contentType: file.mimetype,
+        })
+      : undefined;
+
+    const post = await this.postRepo.create({
       userId: ownerId,
       content,
-    } as IPost);
-    if (!post) {
-      throw new BadRequestException("cannot create post");
-    }
+      ...(image ? { image } : {}),
+    });
     return post;
   }
 

@@ -17,6 +17,10 @@ const emailPassword = process.env.EMAIL_PASSWORD as string;
 const redisUrl = process.env.REDIS_URL as string;
 const mood = process.env.MOOD as string;
 const google = process.env.GOOGLE_CLIENT_ID as string;
+const s3AccessKey = process.env.S3_ACCESS_KEY as string;
+const s3SecretKey = process.env.S3_SECRET_ACCESS as string;
+const s3BucketName = process.env.S3_BUCKETNAME as string;
+const region = process.env.REGION as string;
 export let env = {
   port,
   databaseUrl,
@@ -32,4 +36,8 @@ export let env = {
   emailPassword,
   redisUrl,
   google,
+  s3AccessKey,
+  s3SecretKey,
+  s3BucketName,
+  region,
 };

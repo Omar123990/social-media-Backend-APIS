@@ -53,6 +53,10 @@ const userSchema = new mongoose.Schema<IUser>({
     trim: true,
     lowercase: true,
   },
+  image: {
+    type: String,
+    required: false,
+  },
 });
 
 export const userModel = mongoose.model<IUser>("user", userSchema);
