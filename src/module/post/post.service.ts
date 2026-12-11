@@ -39,7 +39,7 @@ export class PostService {
   ) {
     const ownerId = this.getUserId(userId);
     const image = file
-      ? await this.s3Service.uploadAsset({
+      ? await this.s3Service.uploadBigAsset({
           file,
           storageKey: multerEnum.MemoryStorage,
           path: "posts",

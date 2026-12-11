@@ -9,6 +9,9 @@ import userRouter from "./module/user/user.controller";
 import followRouter from "./module/follow/follow.controller";
 import postRouter from "./module/post/post.controller";
 import commentRouter from "./module/comment/comment.controller";
+import { s3Service } from "./common/service/cloud.service";
+import { BadRequestException } from "./common/exceptions/error.exception";
+
 export const app = express();
 
 app.use(cors({ origin: "*" }));
@@ -24,6 +27,31 @@ app.get("/health", (_req, res) => {
 databaseConnection();
 redisService.connect();
 app.use(globalErrorHandling);
+
+app.get(
+  "/*path",
+  async (
+    req: express.Request,
+    res: express.Response,
+  ) => {
+    try {
+      const pathParam = req.params.path;
+      const pathParts = Array.isArray(pathParam) ? pathParam : [pathParam];
+      const key = pathParts.filter(Boolean).join("/");
+
+      const { Body, ContentType } = await s3Service.getAsset({ key });
+      if (!Body || !("pipe" in Body)) {
+        throw new Error("S3 asset returned an invalid response body");
+      }
+
+      res.setHeader("Content-Type", ContentType || "application/octet-stream");
+      res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+      Body.pipe(res);
+    } catch (error) {
+      throw new BadRequestException("Failed to retrieve asset from S3", error);
+    }
+  },
+);
 
 app.listen(env.port, () => {
   console.log(`Server is running on port ${env.port}`);
