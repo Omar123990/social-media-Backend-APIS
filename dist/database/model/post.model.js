@@ -13,5 +13,8 @@ const postSchema = new mongoose_1.Schema({
         required: true,
         trim: true,
     },
+    image: {
+        type: String,
+    },
 }, { timestamps: true });
 exports.PostModel = (0, mongoose_1.model)("Post", postSchema);

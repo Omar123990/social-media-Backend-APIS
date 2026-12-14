@@ -57,5 +57,9 @@ const userSchema = new mongoose_1.default.Schema({
         trim: true,
         lowercase: true,
     },
+    image: {
+        type: String,
+        required: false,
+    },
 });
 exports.userModel = mongoose_1.default.model("user", userSchema);

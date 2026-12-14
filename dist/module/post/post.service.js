@@ -3,10 +3,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.PostService = void 0;
 const mongoose_1 = require("mongoose");
 const error_exception_1 = require("../../common/exceptions/error.exception");
+const cloud_service_1 = require("../../common/service/cloud.service");
 const post_model_1 = require("../../database/model/post.model");
 const database_reposatory_1 = require("../../database/reposaiory/database.reposatory");
+const multer_1 = require("../../common/utility/multer");
 class PostService {
     postRepo = new database_reposatory_1.DatabaseRepository(post_model_1.PostModel);
+    s3Service = new cloud_service_1.S3Service();
     getUserId(userId) {
         if (!userId) {
             throw new error_exception_1.UnauthorizedException("authentication required");
@@ -22,15 +25,21 @@ class PostService {
         }
         return postId;
     }
-    async createPost(userId, content) {
+    async createPost(userId, content, file) {
         const ownerId = this.getUserId(userId);
-        let post = await this.postRepo.create({
+        const image = file
+            ? await this.s3Service.uploadBigAsset({
+                file,
+                storageKey: multer_1.multerEnum.MemoryStorage,
+                path: "posts",
+                contentType: file.mimetype,
+            })
+            : undefined;
+        const post = await this.postRepo.create({
             userId: ownerId,
             content,
+            ...(image ? { image } : {}),
         });
-        if (!post) {
-            throw new error_exception_1.BadRequestException("cannot create post");
-        }
         return post;
     }
     async getAllPosts(userId) {

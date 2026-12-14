@@ -11,6 +11,7 @@ import postRouter from "./module/post/post.controller";
 import commentRouter from "./module/comment/comment.controller";
 import { s3Service } from "./common/service/cloud.service";
 import { BadRequestException } from "./common/exceptions/error.exception";
+import { notificationService } from "./common/service/notfication.service";
 
 export const app = express();
 
@@ -24,9 +25,23 @@ app.use("/comment", commentRouter);
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
+app.post('/send-notification', async (req, res) => {
+
+  let {token} = req.body
+
+  notificationService.sendNotification({
+    token: token,
+    notification: {
+      title: "Test Notification",
+      body: "This is a test notification"
+    }
+  });
+  console.log("token", token);
+});
 databaseConnection();
 redisService.connect();
 app.use(globalErrorHandling);
+
 
 app.get(
   "/*path",
@@ -52,6 +67,8 @@ app.get(
     }
   },
 );
+
+
 
 app.listen(env.port, () => {
   console.log(`Server is running on port ${env.port}`);

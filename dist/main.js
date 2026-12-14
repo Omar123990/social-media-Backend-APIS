@@ -15,6 +15,9 @@ const user_controller_1 = __importDefault(require("./module/user/user.controller
 const follow_controller_1 = __importDefault(require("./module/follow/follow.controller"));
 const post_controller_1 = __importDefault(require("./module/post/post.controller"));
 const comment_controller_1 = __importDefault(require("./module/comment/comment.controller"));
+const cloud_service_1 = require("./common/service/cloud.service");
+const error_exception_1 = require("./common/exceptions/error.exception");
+const notfication_service_1 = require("./common/service/notfication.service");
 exports.app = (0, express_1.default)();
 exports.app.use((0, cors_1.default)({ origin: "*" }));
 exports.app.use(express_1.default.json());
@@ -26,9 +29,37 @@ exports.app.use("/comment", comment_controller_1.default);
 exports.app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
 });
+exports.app.post('/send-notification', async (req, res) => {
+    let { token } = req.body;
+    notfication_service_1.notificationService.sendNotification({
+        token: token,
+        notification: {
+            title: "Test Notification",
+            body: "This is a test notification"
+        }
+    });
+    console.log("token", token);
+});
 (0, database_connection_1.databaseConnection)();
 redis_service_1.redisService.connect();
 exports.app.use(error_1.globalErrorHandling);
+exports.app.get("/*path", async (req, res) => {
+    try {
+        const pathParam = req.params.path;
+        const pathParts = Array.isArray(pathParam) ? pathParam : [pathParam];
+        const key = pathParts.filter(Boolean).join("/");
+        const { Body, ContentType } = await cloud_service_1.s3Service.getAsset({ key });
+        if (!Body || !("pipe" in Body)) {
+            throw new Error("S3 asset returned an invalid response body");
+        }
+        res.setHeader("Content-Type", ContentType || "application/octet-stream");
+        res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+        Body.pipe(res);
+    }
+    catch (error) {
+        throw new error_exception_1.BadRequestException("Failed to retrieve asset from S3", error);
+    }
+});
 exports.app.listen(env_service_1.env.port, () => {
     console.log(`Server is running on port ${env_service_1.env.port}`);
 });
