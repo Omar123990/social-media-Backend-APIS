@@ -1,0 +1,16 @@
+name: Setup Firebase Credential
+
+on:
+  workflow_dispatch:
+
+jobs:
+  prepare-key:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Write service account file
+        run: |
+          mkdir -p src/config
+          echo "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}" > src/config/route-d14fa-firebase-adminsdk-fbsvc-7db8647310.json
