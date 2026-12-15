@@ -17,6 +17,4 @@ const followSchema = new Schema<IFollow>(
   { timestamps: true },
 );
 
-followSchema.index({ followerId: 1, followingId: 1 }, { unique: true });
-
 export const FollowModel = model<IFollow>("Follow", followSchema);
