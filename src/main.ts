@@ -11,7 +11,14 @@ import postRouter from "./module/post/post.controller";
 import commentRouter from "./module/comment/comment.controller";
 import { s3Service } from "./common/service/cloud.service";
 import { BadRequestException } from "./common/exceptions/error.exception";
-import { notificationService } from "./common/service/notfication.service";
+import { notificationService } from "./common/service/notification.service";
+import {
+  GraphQLInt,
+  GraphQLObjectType,
+  GraphQLSchema,
+  GraphQLString,
+} from "graphql";
+import { createHandler } from "graphql-http/lib/use/express";
 
 export const app = express();
 
@@ -25,16 +32,15 @@ app.use("/comment", commentRouter);
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
-app.post('/send-notification', async (req, res) => {
-
-  let {token} = req.body
+app.post("/send-notification", async (req, res) => {
+  let { token } = req.body;
 
   notificationService.sendNotification({
     token: token,
     notification: {
       title: "Test Notification",
-      body: "This is a test notification"
-    }
+      body: "This is a test notification",
+    },
   });
   console.log("token", token);
 });
@@ -42,33 +48,55 @@ databaseConnection();
 redisService.connect();
 app.use(globalErrorHandling);
 
+const schema = new GraphQLSchema({
+  query: new GraphQLObjectType({
+    name: "RootQueryType",
+    fields: {
+      sayHi: {
+        type: new GraphQLObjectType({
+          name: "HelloType",
+          fields: {
+            name: { type: GraphQLString },
+            age: { type: GraphQLInt },
+          },
+        }),
 
-app.get(
-  "/*path",
-  async (
-    req: express.Request,
-    res: express.Response,
-  ) => {
-    try {
-      const pathParam = req.params.path;
-      const pathParts = Array.isArray(pathParam) ? pathParam : [pathParam];
-      const key = pathParts.filter(Boolean).join("/");
+        args: {
+          name: { type: GraphQLString },
+          age: { type: GraphQLInt },
+        },
 
-      const { Body, ContentType } = await s3Service.getAsset({ key });
-      if (!Body || !("pipe" in Body)) {
-        throw new Error("S3 asset returned an invalid response body");
-      }
+        resolve(parent, args) {
+          return {
+            name: args.name,
+            age: args.age,
+          };
+        },
+      },
+    },
+  }),
+});
 
-      res.setHeader("Content-Type", ContentType || "application/octet-stream");
-      res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
-      Body.pipe(res);
-    } catch (error) {
-      throw new BadRequestException("Failed to retrieve asset from S3", error);
+app.all("/graphql", createHandler({ schema })); 
+
+app.get("/*path", async (req: express.Request, res: express.Response) => {
+  try {
+    const pathParam = req.params.path;
+    const pathParts = Array.isArray(pathParam) ? pathParam : [pathParam];
+    const key = pathParts.filter(Boolean).join("/");
+
+    const { Body, ContentType } = await s3Service.getAsset({ key });
+    if (!Body || !("pipe" in Body)) {
+      throw new Error("S3 asset returned an invalid response body");
     }
-  },
-);
 
-
+    res.setHeader("Content-Type", ContentType || "application/octet-stream");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    Body.pipe(res);
+  } catch (error) {
+    throw new BadRequestException("Failed to retrieve asset from S3", error);
+  }
+});
 
 app.listen(env.port, () => {
   console.log(`Server is running on port ${env.port}`);

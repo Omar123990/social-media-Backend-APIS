@@ -14,5 +14,4 @@ const followSchema = new mongoose_1.Schema({
         required: true,
     },
 }, { timestamps: true });
-followSchema.index({ followerId: 1, followingId: 1 }, { unique: true });
 exports.FollowModel = (0, mongoose_1.model)("Follow", followSchema);

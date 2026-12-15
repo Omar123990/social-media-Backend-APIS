@@ -17,7 +17,9 @@ const post_controller_1 = __importDefault(require("./module/post/post.controller
 const comment_controller_1 = __importDefault(require("./module/comment/comment.controller"));
 const cloud_service_1 = require("./common/service/cloud.service");
 const error_exception_1 = require("./common/exceptions/error.exception");
-const notfication_service_1 = require("./common/service/notfication.service");
+const notification_service_1 = require("./common/service/notification.service");
+const graphql_1 = require("graphql");
+const express_2 = require("graphql-http/lib/use/express");
 exports.app = (0, express_1.default)();
 exports.app.use((0, cors_1.default)({ origin: "*" }));
 exports.app.use(express_1.default.json());
@@ -29,20 +31,47 @@ exports.app.use("/comment", comment_controller_1.default);
 exports.app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
 });
-exports.app.post('/send-notification', async (req, res) => {
+exports.app.post("/send-notification", async (req, res) => {
     let { token } = req.body;
-    notfication_service_1.notificationService.sendNotification({
+    notification_service_1.notificationService.sendNotification({
         token: token,
         notification: {
             title: "Test Notification",
-            body: "This is a test notification"
-        }
+            body: "This is a test notification",
+        },
     });
     console.log("token", token);
 });
 (0, database_connection_1.databaseConnection)();
 redis_service_1.redisService.connect();
 exports.app.use(error_1.globalErrorHandling);
+const schema = new graphql_1.GraphQLSchema({
+    query: new graphql_1.GraphQLObjectType({
+        name: "RootQueryType",
+        fields: {
+            sayHi: {
+                type: new graphql_1.GraphQLObjectType({
+                    name: "HelloType",
+                    fields: {
+                        name: { type: graphql_1.GraphQLString },
+                        age: { type: graphql_1.GraphQLInt },
+                    },
+                }),
+                args: {
+                    name: { type: graphql_1.GraphQLString },
+                    age: { type: graphql_1.GraphQLInt },
+                },
+                resolve(parent, args) {
+                    return {
+                        name: args.name,
+                        age: args.age,
+                    };
+                },
+            },
+        },
+    }),
+});
+exports.app.all("/graphql", (0, express_2.createHandler)({ schema }));
 exports.app.get("/*path", async (req, res) => {
     try {
         const pathParam = req.params.path;
