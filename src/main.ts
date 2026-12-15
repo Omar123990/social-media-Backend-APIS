@@ -19,6 +19,7 @@ import {
   GraphQLString,
 } from "graphql";
 import { createHandler } from "graphql-http/lib/use/express";
+import { gqlSchema } from "./module/auth/gql/auth.schema.gql";
 
 export const app = express();
 
@@ -48,36 +49,7 @@ databaseConnection();
 redisService.connect();
 app.use(globalErrorHandling);
 
-const schema = new GraphQLSchema({
-  query: new GraphQLObjectType({
-    name: "RootQueryType",
-    fields: {
-      sayHi: {
-        type: new GraphQLObjectType({
-          name: "HelloType",
-          fields: {
-            name: { type: GraphQLString },
-            age: { type: GraphQLInt },
-          },
-        }),
-
-        args: {
-          name: { type: GraphQLString },
-          age: { type: GraphQLInt },
-        },
-
-        resolve(parent, args) {
-          return {
-            name: args.name,
-            age: args.age,
-          };
-        },
-      },
-    },
-  }),
-});
-
-app.all("/graphql", createHandler({ schema })); 
+app.all("/graphql", createHandler({ schema: gqlSchema }));
 
 app.get("/*path", async (req: express.Request, res: express.Response) => {
   try {
