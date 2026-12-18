@@ -8,7 +8,7 @@ import {
 import { IPost } from "../../common/types/post.type";
 import { S3Service } from "../../common/service/cloud.service";
 import { PostModel } from "../../database/model/post.model";
-import { DatabaseRepository } from "../../database/reposaiory/database.reposatory";
+import { DatabaseRepository } from "../../database/repository/database.reposatory";
 import { multerEnum } from "../../common/utility/multer";
 
 export class PostService {

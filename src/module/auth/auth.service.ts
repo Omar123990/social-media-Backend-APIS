@@ -7,7 +7,7 @@ import {
 import {
   compareHash,
   generateHash,
-} from "../../common/service/encreption.service";
+} from "../../common/service/encryption.service";
 import { verifyGoogleIdToken } from "../../common/service/google.service";
 import { redisService } from "../../common/service/redis.service";
 import { sendEmail } from "../../common/service/sendEmail.service";
@@ -17,11 +17,12 @@ import {
 } from "../../common/service/token.service";
 import { IUser } from "../../common/types/user.type";
 import { userModel } from "../../database/model/user.model";
-import { DatabaseRepository } from "../../database/reposaiory/database.reposatory";
+import { DatabaseRepository } from "../../database/repository/database.repository";
 import { LoginResponse, SignupResponse } from "./dto/auth.dto";
 import crypto from "crypto";
 import bcrypt from "bcrypt";
 import { HydratedDocument } from "mongoose";
+import { notificationService } from "../../common/service/notification.service";
 
 class AuthService {
   private authRepository: DatabaseRepository<IUser>;
@@ -30,7 +31,7 @@ class AuthService {
   }
 
   public async login(data: IUser): Promise<LoginResponse> {
-    let { email, password } = data;
+    let { email, password, fcmToken } = data;
     let existedUser = await this.authRepository.findOne({ filter: { email } });
     if (!existedUser) {
       throw new NotFoundException("User not found");
@@ -45,6 +46,7 @@ class AuthService {
     if (!passwordMatched) {
       throw new BadRequestException("password not matched");
     }
+    await notificationService.addFCM(existedUser._id, fcmToken as string);
     let { token, refreshToken } = generateToken(existedUser);
     return {
       message: "Login successful",

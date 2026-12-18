@@ -11,6 +11,7 @@ export interface IFriend {
   senderId: mongoose.Types.ObjectId;
   receiverId: mongoose.Types.ObjectId;
   status?: FriendStatus;
+  isDeleted?: boolean;
 }
 
 const frModel = new Schema<IFriend>(
@@ -29,6 +30,10 @@ const frModel = new Schema<IFriend>(
       type: String,
       enum: FriendStatus,
       default: FriendStatus.PENDING,
+    },
+    isDeleted: {
+      type: Boolean,
+      default: false,
     },
   },
   { timestamps: true },

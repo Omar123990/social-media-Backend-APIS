@@ -8,7 +8,7 @@ import { IFollow } from "../../common/types/follow.type";
 import { IUser } from "../../common/types/user.type";
 import { FollowModel } from "../../database/model/follow.model";
 import { userModel } from "../../database/model/user.model";
-import { DatabaseRepository } from "../../database/reposaiory/database.reposatory";
+import { DatabaseRepository } from "../../database/repository/database.repository";
 
 export class FollowService {
   private readonly userRepo = new DatabaseRepository<IUser>(userModel);

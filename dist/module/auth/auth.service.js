@@ -14,13 +14,14 @@ const user_model_1 = require("../../database/model/user.model");
 const database_reposatory_1 = require("../../database/reposaiory/database.reposatory");
 const crypto_1 = __importDefault(require("crypto"));
 const bcrypt_1 = __importDefault(require("bcrypt"));
+const notification_service_1 = require("../../common/service/notification.service");
 class AuthService {
     authRepository;
     constructor() {
         this.authRepository = new database_reposatory_1.DatabaseRepository(user_model_1.userModel);
     }
     async login(data) {
-        let { email, password } = data;
+        let { email, password, fcmToken } = data;
         let existedUser = await this.authRepository.findOne({ filter: { email } });
         if (!existedUser) {
             throw new error_exception_1.NotFoundException("User not found");
@@ -35,6 +36,7 @@ class AuthService {
         if (!passwordMatched) {
             throw new error_exception_1.BadRequestException("password not matched");
         }
+        await notification_service_1.notificationService.addFCM(existedUser._id, fcmToken);
         let { token, refreshToken } = (0, token_service_1.generateToken)(existedUser);
         return {
             message: "Login successful",

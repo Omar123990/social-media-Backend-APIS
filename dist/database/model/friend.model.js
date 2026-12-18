@@ -57,5 +57,9 @@ const frModel = new mongoose_1.Schema({
         enum: FriendStatus,
         default: FriendStatus.PENDING,
     },
+    isDeleted: {
+        type: Boolean,
+        default: false,
+    },
 }, { timestamps: true });
 exports.friendModel = mongoose_1.default.model("friend", frModel);

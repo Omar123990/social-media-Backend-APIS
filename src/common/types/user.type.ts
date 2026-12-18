@@ -1,5 +1,5 @@
 import { UserEnum } from "../../database/model/user.model";
-
+import {Types} from "mongoose"
 export interface IUser {
   _id?: string;
   name: string;
@@ -17,4 +17,6 @@ export interface IUser {
   bio?: string;
   userName: string ;
   image?:string;
+  fcmToken?:string;
+  friends?: Types.ObjectId[]
 }

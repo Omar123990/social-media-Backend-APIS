@@ -9,7 +9,7 @@ import { IComment } from "../../common/types/comment.type";
 import { IPost } from "../../common/types/post.type";
 import { CommentModel } from "../../database/model/comment.model";
 import { PostModel } from "../../database/model/post.model";
-import { DatabaseRepository } from "../../database/reposaiory/database.reposatory";
+import { DatabaseRepository } from "../../database/repository/database.repository";
 
 export class CommentService {
   private readonly commentRepo = new DatabaseRepository<IComment>(

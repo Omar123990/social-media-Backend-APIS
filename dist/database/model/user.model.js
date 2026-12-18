@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.userModel = exports.UserEnum = void 0;
 const mongoose_1 = __importDefault(require("mongoose"));
 const zod_1 = require("zod");
+const mongoose_2 = require("mongoose");
 var UserEnum;
 (function (UserEnum) {
     UserEnum[UserEnum["Admin"] = 0] = "Admin";
@@ -61,5 +62,10 @@ const userSchema = new mongoose_1.default.Schema({
         type: String,
         required: false,
     },
+    friends: {
+        type: [mongoose_2.Types.ObjectId],
+        ref: "user",
+        default: [],
+    }
 });
 exports.userModel = mongoose_1.default.model("user", userSchema);
