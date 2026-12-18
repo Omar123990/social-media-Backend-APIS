@@ -49,12 +49,12 @@ router.post("/", token_service_1.auth, handlePostImageUpload, (0, validation_ser
         data,
     });
 });
-router.get("/", token_service_1.auth, async (req, res) => {
+router.get("/get-my-posts", token_service_1.auth, async (req, res) => {
     const data = await postService.getAllPosts(req.userId);
     (0, success_response_1.successResponse)({ res, message: "posts fetched successfully", data });
 });
-router.get("/:postId", token_service_1.auth, async (req, res) => {
-    const data = await postService.getPostById(req.params.postId);
+router.get("/get-post-id/:id", token_service_1.auth, async (req, res) => {
+    const data = await postService.getPostById(req.params.id);
     (0, success_response_1.successResponse)({ res, message: "post fetched successfully", data });
 });
 router.put("/:postId", token_service_1.auth, (0, validation_service_1.validation)(post_validation_1.updatePostSchema), async (req, res) => {

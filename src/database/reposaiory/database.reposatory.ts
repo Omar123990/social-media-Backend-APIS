@@ -58,6 +58,20 @@ export class DatabaseRepository<TRaw> {
     }
     return query;
   }
+  findById(
+    id: string,
+    select?: string | null,
+    populate?: PopulateOptions | PopulateOptions[] | undefined,
+  ) {
+    let query = this.model.findById(id);
+    if (select) {
+      query = query.select(select);
+    }
+    if (populate) {
+      query = query.populate(populate);
+    }
+    return query;
+  }
   updateOne(query: QueryFilter<TRaw>, body: UpdateQuery<TRaw>) {
     return this.model.updateOne(query, body);
   }

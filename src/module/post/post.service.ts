@@ -67,11 +67,8 @@ export class PostService {
     return findAll;
   }
 
-  public async getPostById(postId: unknown) {
-    const validPostId = this.getPostId(postId);
-    const post = await this.postRepo.findOne({
-      filter: { _id: validPostId },
-    });
+  public async getPostById(postId: string) {
+    const post = await this.postRepo.findById(postId);
     if (!post) {
       throw new NotFoundException("post not found");
     }

@@ -29,9 +29,9 @@ app.use(express.json());
 app.use("/auth", authRouter);
 app.use("/user", userRouter);
 app.use("/follow", followRouter);
+app.use("/friend-request", frRouter);
 app.use("/post", postRouter);
 app.use("/comment", commentRouter);
-app.use("/friend-request", frRouter);
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });

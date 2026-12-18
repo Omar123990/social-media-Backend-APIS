@@ -40,7 +40,7 @@ class UserService {
       throw new BadRequestException("user already verified");
     }
     const otpKey = `otp::${user._id}`;
-    const redisOTP = await redisService.get(otpKey);
+    const redisOTP = await redisService.get({ key: otpKey });
 
     if (redisOTP === null || redisOTP !== String(otp)) {
       throw new BadRequestException("Invalid OTP");
@@ -48,7 +48,7 @@ class UserService {
 
     await this.userRepo.updateOne({ email }, { $set: { isVerified: true } });
     user.isVerified = true;
-    await redisService.del(otpKey);
+    await redisService.del({ key: otpKey });
     return user;
   }
 
@@ -58,7 +58,11 @@ class UserService {
       throw new NotFoundException("user not found");
     }
     let otp = Math.round(Math.random() * 1000000);
-    await redisService.set(`otp::${existedUser._id}`, otp, 5 * 60);
+    await redisService.set({
+      key: `otp::${existedUser._id}`,
+      value: String(otp),
+      EX: 5 * 60,
+    });
     await sendEmail({
       to: `${email}`,
       subject: "Verify your email",
@@ -77,7 +81,7 @@ class UserService {
     if (!user) {
       throw new NotFoundException("cannot find the user");
     }
-    const storedOtp = await redisService.get(`otp::${user._id}`);
+    const storedOtp = await redisService.get({ key: `otp::${user._id}` });
     if (!storedOtp || String(storedOtp) !== String(otp)) {
       throw new BadRequestException("Invalid or expired OTP");
     }
@@ -86,7 +90,7 @@ class UserService {
       { _id: user.id },
       { $set: { password: hashedPassword } },
     );
-    await redisService.del(`otp::${user._id}`);
+    await redisService.del({ key: `otp::${user._id}` });
     return "Password is UPDATED!";
   }
   public async changePrivateSetting(userId: string) {

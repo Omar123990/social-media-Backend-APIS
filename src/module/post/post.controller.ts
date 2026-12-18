@@ -72,16 +72,16 @@ router.post(
   },
 );
 
-router.get("/", auth, async (req: Request, res: Response): Promise<void> => {
+router.get("/get-my-posts", auth, async (req: Request, res: Response): Promise<void> => {
   const data = await postService.getAllPosts(req.userId);
   successResponse({ res, message: "posts fetched successfully", data });
 });
 
 router.get(
-  "/:postId",
+  "/get-post-id/:id",
   auth,
   async (req: Request, res: Response): Promise<void> => {
-    const data = await postService.getPostById(req.params.postId);
+    const data = await postService.getPostById(req.params.id as string);
     successResponse({ res, message: "post fetched successfully", data });
   },
 );

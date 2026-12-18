@@ -21,13 +21,13 @@ class RedisService {
         this.client.connect();
         console.log("redis connected");
     }
-    get(key) {
+    get({ key }) {
         return this.client.get(key);
     }
-    set(key, value, EX) {
+    set({ key, value, EX }) {
         return this.client.set(key, value, { EX: EX });
     }
-    del(key) {
+    del({ key, value }) {
         return this.client.del(key);
     }
     expire(key, time) {

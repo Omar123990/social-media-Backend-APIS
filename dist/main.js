@@ -13,19 +13,21 @@ const database_connection_1 = require("./database/database.connection");
 const redis_service_1 = require("./common/service/redis.service");
 const user_controller_1 = __importDefault(require("./module/user/user.controller"));
 const follow_controller_1 = __importDefault(require("./module/follow/follow.controller"));
+const fr_controller_1 = __importDefault(require("./module/friend request/fr.controller"));
 const post_controller_1 = __importDefault(require("./module/post/post.controller"));
 const comment_controller_1 = __importDefault(require("./module/comment/comment.controller"));
 const cloud_service_1 = require("./common/service/cloud.service");
 const error_exception_1 = require("./common/exceptions/error.exception");
 const notification_service_1 = require("./common/service/notification.service");
-const graphql_1 = require("graphql");
 const express_2 = require("graphql-http/lib/use/express");
+const auth_schema_gql_1 = require("./module/auth/gql/auth.schema.gql");
 exports.app = (0, express_1.default)();
 exports.app.use((0, cors_1.default)({ origin: "*" }));
 exports.app.use(express_1.default.json());
 exports.app.use("/auth", auth_controller_1.default);
 exports.app.use("/user", user_controller_1.default);
 exports.app.use("/follow", follow_controller_1.default);
+exports.app.use("/friend-request", fr_controller_1.default);
 exports.app.use("/post", post_controller_1.default);
 exports.app.use("/comment", comment_controller_1.default);
 exports.app.get("/health", (_req, res) => {
@@ -45,33 +47,7 @@ exports.app.post("/send-notification", async (req, res) => {
 (0, database_connection_1.databaseConnection)();
 redis_service_1.redisService.connect();
 exports.app.use(error_1.globalErrorHandling);
-const schema = new graphql_1.GraphQLSchema({
-    query: new graphql_1.GraphQLObjectType({
-        name: "RootQueryType",
-        fields: {
-            sayHi: {
-                type: new graphql_1.GraphQLObjectType({
-                    name: "HelloType",
-                    fields: {
-                        name: { type: graphql_1.GraphQLString },
-                        age: { type: graphql_1.GraphQLInt },
-                    },
-                }),
-                args: {
-                    name: { type: graphql_1.GraphQLString },
-                    age: { type: graphql_1.GraphQLInt },
-                },
-                resolve(parent, args) {
-                    return {
-                        name: args.name,
-                        age: args.age,
-                    };
-                },
-            },
-        },
-    }),
-});
-exports.app.all("/graphql", (0, express_2.createHandler)({ schema }));
+exports.app.all("/graphql", (0, express_2.createHandler)({ schema: auth_schema_gql_1.gqlSchema }));
 exports.app.get("/*path", async (req, res) => {
     try {
         const pathParam = req.params.path;

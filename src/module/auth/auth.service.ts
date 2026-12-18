@@ -95,7 +95,11 @@ class AuthService {
       gender,
       userName,
     });
-    await redisService.set(`otp::${user._id}`, otp, 5 * 60);
+    await redisService.set({
+      key: `otp::${user._id}`,
+      value: String(otp),
+      EX: 5 * 60,
+    });
     await sendEmail({
       to: `${user.email}`,
       subject: "Verify your email",
