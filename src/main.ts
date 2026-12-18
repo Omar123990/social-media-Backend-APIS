@@ -7,6 +7,7 @@ import { databaseConnection } from "./database/database.connection";
 import { redisService } from "./common/service/redis.service";
 import userRouter from "./module/user/user.controller";
 import followRouter from "./module/follow/follow.controller";
+import frRouter from "./module/friend request/fr.controller";
 import postRouter from "./module/post/post.controller";
 import commentRouter from "./module/comment/comment.controller";
 import { s3Service } from "./common/service/cloud.service";
@@ -30,6 +31,7 @@ app.use("/user", userRouter);
 app.use("/follow", followRouter);
 app.use("/post", postRouter);
 app.use("/comment", commentRouter);
+app.use("/friend-request", frRouter);
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });

@@ -22,14 +22,14 @@ export class RedisService {
     console.log("redis connected");
   }
 
-  get(key: string) {
+  get({ key }: { key: string }) {
     return this.client.get(key);
   }
-  set(key: string, value: number, EX: number) {
+  set({ key, value, EX }: { key: string; value: string; EX: number }) {
     return this.client.set(key, value, { EX: EX });
   }
 
-  del(key: string) {
+  del({ key, value }: { key: string; value?: string }) {
     return this.client.del(key);
   }
 
