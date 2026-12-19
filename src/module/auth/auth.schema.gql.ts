@@ -4,7 +4,7 @@ import {
   GraphQLSchema,
   GraphQLString,
 } from "graphql";
-import { gqlFailed } from "./auth.failds.gql";
+import { gqlFailed } from "./gql/auth.failds.gql";
 
 const query = new GraphQLObjectType({
   name: "RootQueryType",

@@ -13,14 +13,8 @@ import commentRouter from "./module/comment/comment.controller";
 import { s3Service } from "./common/service/cloud.service";
 import { BadRequestException } from "./common/exceptions/error.exception";
 import { notificationService } from "./common/service/notification.service";
-import {
-  GraphQLInt,
-  GraphQLObjectType,
-  GraphQLSchema,
-  GraphQLString,
-} from "graphql";
 import { createHandler } from "graphql-http/lib/use/express";
-import { gqlSchema } from "./module/auth/gql/auth.schema.gql";
+import { gqlSchema } from "./module/auth/auth.schema.gql";
 
 export const app = express();
 
