@@ -2,15 +2,15 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.User = void 0;
 const error_exception_1 = require("../../common/exceptions/error.exception");
-const encreption_service_1 = require("../../common/service/encreption.service");
+const encryption_service_1 = require("../../common/service/encryption.service");
 const redis_service_1 = require("../../common/service/redis.service");
 const sendEmail_service_1 = require("../../common/service/sendEmail.service");
 const user_model_1 = require("../../database/model/user.model");
-const database_reposatory_1 = require("../../database/reposaiory/database.reposatory");
+const database_repository_1 = require("../../database/repository/database.repository");
 class UserService {
     userRepo;
     constructor() {
-        this.userRepo = new database_reposatory_1.DatabaseRepository(user_model_1.userModel);
+        this.userRepo = new database_repository_1.DatabaseRepository(user_model_1.userModel);
     }
     async getUserById(id) {
         const user = await this.userRepo.findOne({
@@ -69,7 +69,7 @@ class UserService {
         if (!storedOtp || String(storedOtp) !== String(otp)) {
             throw new error_exception_1.BadRequestException("Invalid or expired OTP");
         }
-        let hashedPassword = await (0, encreption_service_1.generateHash)({ planText: password });
+        let hashedPassword = await (0, encryption_service_1.generateHash)({ planText: password });
         let updatedPassword = await this.userRepo.updateOne({ _id: user.id }, { $set: { password: hashedPassword } });
         await redis_service_1.redisService.del({ key: `otp::${user._id}` });
         return "Password is UPDATED!";

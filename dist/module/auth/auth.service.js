@@ -5,20 +5,20 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.authService = void 0;
 const error_exception_1 = require("../../common/exceptions/error.exception");
-const encreption_service_1 = require("../../common/service/encreption.service");
+const encryption_service_1 = require("../../common/service/encryption.service");
 const google_service_1 = require("../../common/service/google.service");
 const redis_service_1 = require("../../common/service/redis.service");
 const sendEmail_service_1 = require("../../common/service/sendEmail.service");
 const token_service_1 = require("../../common/service/token.service");
 const user_model_1 = require("../../database/model/user.model");
-const database_reposatory_1 = require("../../database/reposaiory/database.reposatory");
+const database_repository_1 = require("../../database/repository/database.repository");
 const crypto_1 = __importDefault(require("crypto"));
 const bcrypt_1 = __importDefault(require("bcrypt"));
 const notification_service_1 = require("../../common/service/notification.service");
 class AuthService {
     authRepository;
     constructor() {
-        this.authRepository = new database_reposatory_1.DatabaseRepository(user_model_1.userModel);
+        this.authRepository = new database_repository_1.DatabaseRepository(user_model_1.userModel);
     }
     async login(data) {
         let { email, password, fcmToken } = data;
@@ -29,7 +29,7 @@ class AuthService {
         if (!password || !existedUser.password) {
             throw new error_exception_1.BadRequestException("Password is required");
         }
-        let passwordMatched = await (0, encreption_service_1.compareHash)({
+        let passwordMatched = await (0, encryption_service_1.compareHash)({
             planText: password,
             hashedPassword: existedUser.password,
         });
@@ -64,7 +64,7 @@ class AuthService {
         if (checkUserName) {
             throw new error_exception_1.ConflictException("someone has the same user name");
         }
-        let hashedPassword = await (0, encreption_service_1.generateHash)({ planText: password });
+        let hashedPassword = await (0, encryption_service_1.generateHash)({ planText: password });
         if (!hashedPassword) {
             throw new error_exception_1.BadRequestException("something went wrong");
         }

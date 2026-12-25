@@ -20,7 +20,7 @@ const cloud_service_1 = require("./common/service/cloud.service");
 const error_exception_1 = require("./common/exceptions/error.exception");
 const notification_service_1 = require("./common/service/notification.service");
 const express_2 = require("graphql-http/lib/use/express");
-const auth_schema_gql_1 = require("./module/auth/gql/auth.schema.gql");
+const post_schema_gql_1 = require("./module/post/post.schema.gql");
 exports.app = (0, express_1.default)();
 exports.app.use((0, cors_1.default)({ origin: "*" }));
 exports.app.use(express_1.default.json());
@@ -47,7 +47,7 @@ exports.app.post("/send-notification", async (req, res) => {
 (0, database_connection_1.databaseConnection)();
 redis_service_1.redisService.connect();
 exports.app.use(error_1.globalErrorHandling);
-exports.app.all("/graphql", (0, express_2.createHandler)({ schema: auth_schema_gql_1.gqlSchema }));
+exports.app.all("/graphql", (0, express_2.createHandler)({ schema: post_schema_gql_1.gqlSchema, context: (req) => ({ req }) }));
 exports.app.get("/*path", async (req, res) => {
     try {
         const pathParam = req.params.path;

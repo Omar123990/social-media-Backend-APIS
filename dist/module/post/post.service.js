@@ -5,10 +5,10 @@ const mongoose_1 = require("mongoose");
 const error_exception_1 = require("../../common/exceptions/error.exception");
 const cloud_service_1 = require("../../common/service/cloud.service");
 const post_model_1 = require("../../database/model/post.model");
-const database_reposatory_1 = require("../../database/reposaiory/database.reposatory");
+const database_repository_1 = require("../../database/repository/database.repository");
 const multer_1 = require("../../common/utility/multer");
 class PostService {
-    postRepo = new database_reposatory_1.DatabaseRepository(post_model_1.PostModel);
+    postRepo = new database_repository_1.DatabaseRepository(post_model_1.PostModel);
     s3Service = new cloud_service_1.S3Service();
     getUserId(userId) {
         if (!userId) {

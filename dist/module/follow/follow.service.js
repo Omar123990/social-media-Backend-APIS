@@ -5,10 +5,10 @@ const mongoose_1 = require("mongoose");
 const error_exception_1 = require("../../common/exceptions/error.exception");
 const follow_model_1 = require("../../database/model/follow.model");
 const user_model_1 = require("../../database/model/user.model");
-const database_reposatory_1 = require("../../database/reposaiory/database.reposatory");
+const database_repository_1 = require("../../database/repository/database.repository");
 class FollowService {
-    userRepo = new database_reposatory_1.DatabaseRepository(user_model_1.userModel);
-    followRepo = new database_reposatory_1.DatabaseRepository(follow_model_1.FollowModel);
+    userRepo = new database_repository_1.DatabaseRepository(user_model_1.userModel);
+    followRepo = new database_repository_1.DatabaseRepository(follow_model_1.FollowModel);
     normalizeUserId(input) {
         if (typeof input === "object" && input !== null && "userId" in input) {
             return String(input.userId ?? "").trim();

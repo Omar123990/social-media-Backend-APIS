@@ -35,15 +35,15 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.friendRequestService = void 0;
 const friend_model_1 = require("../../database/model/friend.model");
-const database_reposatory_1 = require("../../database/reposaiory/database.reposatory");
+const database_repository_1 = require("../../database/repository/database.repository");
 const friend_model_2 = require("../../database/model/friend.model");
 const user_model_1 = require("../../database/model/user.model");
 const mongoose_1 = __importStar(require("mongoose"));
 const error_exception_1 = require("../../common/exceptions/error.exception");
 const notification_service_1 = require("../../common/service/notification.service");
 class FriendRequestService {
-    friendRequests = new database_reposatory_1.DatabaseRepository(friend_model_2.friendModel);
-    userRepo = new database_reposatory_1.DatabaseRepository(user_model_1.userModel);
+    friendRequests = new database_repository_1.DatabaseRepository(friend_model_2.friendModel);
+    userRepo = new database_repository_1.DatabaseRepository(user_model_1.userModel);
     async sendFriendRequest(senderId, receiverId) {
         const sender = await this.userRepo.findById(senderId);
         const receiver = await this.userRepo.findById(receiverId);

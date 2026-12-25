@@ -4,12 +4,18 @@ import {
   GraphQLSchema,
   GraphQLString,
 } from "graphql";
-import { gqlFailed } from "./gql/auth.failds.gql";
+import { gqlPostFailed } from "./gql/post.failds.gql";
 
 const query = new GraphQLObjectType({
   name: "RootQueryType",
   fields: {
-   ...gqlFailed.welcome,
+    ...gqlPostFailed.registerQuery(),
+  },
+});
+const mutation = new GraphQLObjectType({
+  name: "RootMutationType",
+  fields: {
+    ...gqlPostFailed.registerMutation(),
   },
 });
 
@@ -18,6 +24,7 @@ class GQLSchema {
 
   gqlSchema = new GraphQLSchema({
     query: query,
+    mutation: mutation,
   });
 }
 

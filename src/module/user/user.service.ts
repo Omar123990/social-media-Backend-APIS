@@ -7,7 +7,7 @@ import { redisService } from "../../common/service/redis.service";
 import { sendEmail } from "../../common/service/sendEmail.service";
 import { IUser } from "../../common/types/user.type";
 import { userModel } from "../../database/model/user.model";
-import { DatabaseRepository } from "../../database/repository/database.reposatory";
+import { DatabaseRepository } from "../../database/repository/database.repository";
 
 class UserService {
   [x: string]: any;

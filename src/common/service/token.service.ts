@@ -64,6 +64,37 @@ export const auth: RequestHandler = (
   }
 };
 
+export const verifyToken = (token?: string): JwtPayload => {
+  if (!token) {
+    throw new UnauthorizedException("token not found");
+  }
+
+  const decodedData = jwt.decode(token);
+  if (!decodedData || typeof decodedData !== "object") {
+    throw new BadRequestException("Invalid token");
+  }
+
+  let signature = "";
+  switch (decodedData.aud) {
+    case env.adminAud:
+      signature = env.adminTokenKey;
+      break;
+    case env.userAud:
+      signature = env.userTokenKey;
+      break;
+  }
+
+  if (!signature) {
+    throw new BadRequestException("Invalid token audience");
+  }
+
+  const decoded = jwt.verify(token, signature) as JwtPayload;
+  if (!decoded || typeof decoded !== "object") {
+    throw new BadRequestException("Invalid token");
+  }
+
+  return decoded;
+};
 export const generateToken = (user: Pick<IUser, "role"> & { _id: unknown }) => {
   switch (user.role) {
     case 0: {

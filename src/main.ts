@@ -14,7 +14,7 @@ import { s3Service } from "./common/service/cloud.service";
 import { BadRequestException } from "./common/exceptions/error.exception";
 import { notificationService } from "./common/service/notification.service";
 import { createHandler } from "graphql-http/lib/use/express";
-import { gqlSchema } from "./module/auth/auth.schema.gql";
+import { gqlSchema } from "./module/post/post.schema.gql";
 
 export const app = express();
 
@@ -45,7 +45,10 @@ databaseConnection();
 redisService.connect();
 app.use(globalErrorHandling);
 
-app.all("/graphql", createHandler({ schema: gqlSchema }));
+app.all(
+  "/graphql",
+  createHandler({ schema: gqlSchema, context: (req) => ({ req }) }),
+);
 
 app.get("/*path", async (req: express.Request, res: express.Response) => {
   try {

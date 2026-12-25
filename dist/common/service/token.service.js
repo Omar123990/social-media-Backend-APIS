@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.generateAccessToken = exports.generateToken = exports.auth = void 0;
+exports.generateAccessToken = exports.generateToken = exports.verifyToken = exports.auth = void 0;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const env_service_1 = require("../../config/env.service");
 const error_exception_js_1 = require("../exceptions/error.exception.js");
@@ -54,6 +54,33 @@ const auth = (req, res, next) => {
     }
 };
 exports.auth = auth;
+const verifyToken = (token) => {
+    if (!token) {
+        throw new error_exception_js_1.UnauthorizedException("token not found");
+    }
+    const decodedData = jsonwebtoken_1.default.decode(token);
+    if (!decodedData || typeof decodedData !== "object") {
+        throw new error_exception_js_1.BadRequestException("Invalid token");
+    }
+    let signature = "";
+    switch (decodedData.aud) {
+        case env_service_1.env.adminAud:
+            signature = env_service_1.env.adminTokenKey;
+            break;
+        case env_service_1.env.userAud:
+            signature = env_service_1.env.userTokenKey;
+            break;
+    }
+    if (!signature) {
+        throw new error_exception_js_1.BadRequestException("Invalid token audience");
+    }
+    const decoded = jsonwebtoken_1.default.verify(token, signature);
+    if (!decoded || typeof decoded !== "object") {
+        throw new error_exception_js_1.BadRequestException("Invalid token");
+    }
+    return decoded;
+};
+exports.verifyToken = verifyToken;
 const generateToken = (user) => {
     switch (user.role) {
         case 0: {

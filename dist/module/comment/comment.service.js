@@ -5,10 +5,10 @@ const mongoose_1 = require("mongoose");
 const error_exception_1 = require("../../common/exceptions/error.exception");
 const comment_model_1 = require("../../database/model/comment.model");
 const post_model_1 = require("../../database/model/post.model");
-const database_reposatory_1 = require("../../database/reposaiory/database.reposatory");
+const database_repository_1 = require("../../database/repository/database.repository");
 class CommentService {
-    commentRepo = new database_reposatory_1.DatabaseRepository(comment_model_1.CommentModel);
-    postRepo = new database_reposatory_1.DatabaseRepository(post_model_1.PostModel);
+    commentRepo = new database_repository_1.DatabaseRepository(comment_model_1.CommentModel);
+    postRepo = new database_repository_1.DatabaseRepository(post_model_1.PostModel);
     getUserId(userId) {
         if (!userId) {
             throw new error_exception_1.UnauthorizedException("authentication required");
