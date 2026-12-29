@@ -21,6 +21,7 @@ const error_exception_1 = require("./common/exceptions/error.exception");
 const notification_service_1 = require("./common/service/notification.service");
 const express_2 = require("graphql-http/lib/use/express");
 const post_schema_gql_1 = require("./module/post/post.schema.gql");
+const socket_io_1 = require("socket.io");
 exports.app = (0, express_1.default)();
 exports.app.use((0, cors_1.default)({ origin: "*" }));
 exports.app.use(express_1.default.json());
@@ -65,6 +66,30 @@ exports.app.get("/*path", async (req, res) => {
         throw new error_exception_1.BadRequestException("Failed to retrieve asset from S3", error);
     }
 });
-exports.app.listen(env_service_1.env.port, () => {
+const httpServer = exports.app.listen(env_service_1.env.port, () => {
     console.log(`Server is running on port ${env_service_1.env.port}`);
+});
+/**
+ * socket.emit
+ * io.emit
+ * socket.broadcast
+ * socket.to("socket id")
+ */
+const io = new socket_io_1.Server(httpServer, {
+    cors: {
+        origin: "*"
+    }
+});
+io.on("connection", (socket) => {
+    // bta3 el backend
+    console.log(socket.id);
+    socket.on("newProduct", (data) => {
+        let { name } = data;
+        console.log(data);
+        socket.broadcast.emit("newProductAdded", `new product is added by ${name}`);
+        socket.emit("productAdded", "product added successfully");
+    });
+    socket.on("test", (data) => {
+        console.log(data);
+    });
 });

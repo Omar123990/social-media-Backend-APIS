@@ -15,7 +15,7 @@ import { BadRequestException } from "./common/exceptions/error.exception";
 import { notificationService } from "./common/service/notification.service";
 import { createHandler } from "graphql-http/lib/use/express";
 import { gqlSchema } from "./module/post/post.schema.gql";
-
+import { Server } from "socket.io";
 export const app = express();
 
 app.use(cors({ origin: "*" }));
@@ -69,6 +69,36 @@ app.get("/*path", async (req: express.Request, res: express.Response) => {
   }
 });
 
-app.listen(env.port, () => {
+const httpServer = app.listen(env.port, () => {
   console.log(`Server is running on port ${env.port}`);
+});
+
+
+/**
+ * socket.emit
+ * io.emit
+ * socket.broadcast
+ * socket.to("socket id")
+ */
+
+const io = new Server(httpServer,{
+  cors:{
+    origin:"*"
+  }
+});
+io.on("connection", (socket) => {
+  // bta3 el backend
+  console.log(socket.id);
+
+  socket.on("newProduct", (data) => {
+    let { name } = data;
+    console.log(data);
+    socket.broadcast.emit("newProductAdded", `new product is added by ${name}`)
+    socket.emit("productAdded", "product added successfully")
+  });
+
+
+  socket.on("test", (data)=>{
+    console.log(data)
+  })
 });
