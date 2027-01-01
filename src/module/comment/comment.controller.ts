@@ -30,6 +30,25 @@ router.post(
   },
 );
 
+router.post(
+  "/:commentId/replies",
+  auth,
+  validation(createCommentSchema),
+  async (req: Request, res: Response): Promise<void> => {
+    const data = await commentService.createReply(
+      req.userId,
+      req.params.commentId,
+      req.body.content,
+    );
+    successResponse({
+      res,
+      message: "reply created successfully",
+      statusCode: 201,
+      data,
+    });
+  },
+);
+
 router.get(
   "/post/:postId",
   auth,

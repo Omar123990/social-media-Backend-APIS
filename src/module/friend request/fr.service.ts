@@ -8,7 +8,8 @@ import {
   BadRequestException,
   NotFoundException,
 } from "../../common/exceptions/error.exception";
-import { notificationService } from "../../common/service/notification.service";
+import { NotificationType } from "../../common/types/notification.type";
+import { notificationCenter } from "../notification/notification.service";
 
 class FriendRequestService {
   private friendRequests = new DatabaseRepository<IFriend>(friendModel);
@@ -39,21 +40,16 @@ class FriendRequestService {
       receiverId: new mongoose.Types.ObjectId(receiverId),
     });
     if (addedRequest) {
-      const fcmToken = await notificationService.getFCM(
-        receiver._id.toString(),
-      );
-      if (fcmToken) {
-        try {
-          await notificationService.sendNotification({
-            token: fcmToken,
-            notification: {
-              title: "New Friend Request",
-              body: `${sender.name ?? "Someone"} sent you a friend request.`,
-            },
-          });
-        } catch (error) {
-          console.error("Failed to send friend request notification:", error);
-        }
+      if (addedRequest._id) {
+        await notificationCenter.create({
+          recipientId: receiver._id.toString(),
+          senderId: sender._id.toString(),
+          targetId: addedRequest._id.toString(),
+          targetType: "friend_request",
+          type: NotificationType.FRIEND_REQUEST,
+          title: "New friend request",
+          body: "You received a friend request.",
+        });
       }
 
       return addedRequest;

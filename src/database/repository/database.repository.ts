@@ -4,6 +4,7 @@ import {
   QueryFilter,
   SortOrder,
   UpdateQuery,
+  UpdateWithAggregationPipeline,
 } from "mongoose";
 import { IUser } from "../../common/types/user.type";
 import { ConflictException } from "../../common/exceptions/error.exception";
@@ -77,5 +78,20 @@ export class DatabaseRepository<TRaw> {
   }
   deleteOne(query: QueryFilter<TRaw>) {
     return this.model.deleteOne(query);
+  }
+  deleteMany(query: QueryFilter<TRaw>) {
+    return this.model.deleteMany(query);
+  }
+  findOneAndUpdate({
+    query,
+    body,
+  }: {
+    query: QueryFilter<TRaw>;
+    body: UpdateQuery<TRaw> | UpdateWithAggregationPipeline;
+  }) {
+    return this.model.findOneAndUpdate(query, body, {
+      new: true,
+      runValidators: true,
+    });
   }
 }

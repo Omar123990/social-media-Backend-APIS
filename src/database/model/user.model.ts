@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 import { IUser } from "../../common/types/user.type";
 import { boolean, string } from "zod";
-import { Types } from "mongoose";
 
 export enum UserEnum {
   Admin,
@@ -59,10 +58,9 @@ const userSchema = new mongoose.Schema<IUser>({
     required: false,
   },
   friends: {
-    type: [Types.ObjectId],
-    ref: "user",
+    type: [{ type: mongoose.Schema.Types.ObjectId, ref: "user" }],
     default: [],
-  }
+  },
 });
 
 export const userModel = mongoose.model<IUser>("user", userSchema);

@@ -10,12 +10,20 @@ import followRouter from "./module/follow/follow.controller";
 import frRouter from "./module/friend request/fr.controller";
 import postRouter from "./module/post/post.controller";
 import commentRouter from "./module/comment/comment.controller";
+import notificationRouter from "./module/notification/notification.controller";
+import chatRouter from "./module/chat/chat.controller";
 import { s3Service } from "./common/service/cloud.service";
 import { BadRequestException } from "./common/exceptions/error.exception";
 import { notificationService } from "./common/service/notification.service";
 import { createHandler } from "graphql-http/lib/use/express";
 import { gqlSchema } from "./module/post/post.schema.gql";
 import { Server } from "socket.io";
+import { attachChatSocket } from "./socket/chat.gateway";
+import {
+  ChatClientEvents,
+  ChatServerEvents,
+  ChatSocketData,
+} from "./socket/chat/chat.events";
 export const app = express();
 
 app.use(cors({ origin: "*" }));
@@ -26,6 +34,8 @@ app.use("/follow", followRouter);
 app.use("/friend-request", frRouter);
 app.use("/post", postRouter);
 app.use("/comment", commentRouter);
+app.use("/notification", notificationRouter);
+app.use("/chat", chatRouter);
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
@@ -74,31 +84,12 @@ const httpServer = app.listen(env.port, () => {
 });
 
 
-/**
- * socket.emit
- * io.emit
- * socket.broadcast
- * socket.to("socket id")
- */
-
-const io = new Server(httpServer,{
-  cors:{
-    origin:"*"
-  }
+const io = new Server<
+  ChatClientEvents,
+  ChatServerEvents,
+  Record<string, never>,
+  ChatSocketData
+>(httpServer, {
+  cors: { origin: "*" },
 });
-io.on("connection", (socket) => {
-  // bta3 el backend
-  console.log(socket.id);
-
-  socket.on("newProduct", (data) => {
-    let { name } = data;
-    console.log(data);
-    socket.broadcast.emit("newProductAdded", `new product is added by ${name}`)
-    socket.emit("productAdded", "product added successfully")
-  });
-
-
-  socket.on("test", (data)=>{
-    console.log(data)
-  })
-});
+attachChatSocket(io);

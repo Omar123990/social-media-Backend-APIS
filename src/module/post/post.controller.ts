@@ -10,7 +10,11 @@ import { successResponse } from "../../common/exceptions/success.response";
 import { auth } from "../../common/service/token.service";
 import { validation } from "../../common/service/validation.service";
 import { PostService } from "./post.service";
-import { createPostSchema, updatePostSchema } from "./post.validation";
+import {
+  createPostSchema,
+  reactToPostSchema,
+  updatePostSchema,
+} from "./post.validation";
 import { multerEnum, upload } from "../../common/utility/multer";
 
 const router = Router();
@@ -83,6 +87,20 @@ router.get(
   async (req: Request, res: Response): Promise<void> => {
     const data = await postService.getPostById(req.params.id as string);
     successResponse({ res, message: "post fetched successfully", data });
+  },
+);
+
+router.post(
+  "/:postId/reactions",
+  auth,
+  validation(reactToPostSchema),
+  async (req: Request, res: Response): Promise<void> => {
+    const data = await postService.reactToPost({
+      postId: req.params.postId as string,
+      userId: req.userId as string,
+      reaction: req.body.reaction,
+    });
+    successResponse({ res, message: "post reaction updated", data });
   },
 );
 

@@ -13,6 +13,10 @@ const commentSchema = new Schema<IComment>(
       ref: "user",
       required: true,
     },
+    parentCommentId: {
+      type: Schema.Types.ObjectId,
+      ref: "Comment",
+    },
     content: {
       type: String,
       required: true,
@@ -23,5 +27,6 @@ const commentSchema = new Schema<IComment>(
 );
 
 commentSchema.index({ postId: 1, createdAt: 1 });
+commentSchema.index({ parentCommentId: 1, createdAt: 1 });
 
 export const CommentModel = model<IComment>("Comment", commentSchema);

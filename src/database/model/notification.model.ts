@@ -1,5 +1,8 @@
 import { model, Schema, Types } from "mongoose";
-import { INotification } from "../../common/types/notification.type";
+import {
+  INotification,
+  NotificationType,
+} from "../../common/types/notification.type";
 
 const notificationSchema = new Schema<INotification>(
   {
@@ -15,10 +18,16 @@ const notificationSchema = new Schema<INotification>(
     },
     type: {
       type: String,
+      enum: Object.values(NotificationType),
       required: true,
     },
     target_id: {
       type: Schema.Types.ObjectId,
+      required: true,
+    },
+    target_type: {
+      type: String,
+      enum: ["post", "comment", "user", "follow", "friend_request"],
       required: true,
     },
     is_read: {
@@ -30,6 +39,7 @@ const notificationSchema = new Schema<INotification>(
   { timestamps: true },
 );
 
+notificationSchema.index({ recipient_id: 1, createdAt: -1 });
 
 export const NotificationModel = model<INotification>(
   "Notification",

@@ -80,6 +80,10 @@ const postSchema = new Schema<IPost>(
       type: Boolean,
       default: false,
     },
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: "user",
+    },
   },
   { timestamps: true },
 );

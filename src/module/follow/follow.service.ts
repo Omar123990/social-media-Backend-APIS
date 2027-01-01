@@ -6,9 +6,11 @@ import {
 } from "../../common/exceptions/error.exception";
 import { IFollow } from "../../common/types/follow.type";
 import { IUser } from "../../common/types/user.type";
+import { NotificationType } from "../../common/types/notification.type";
 import { FollowModel } from "../../database/model/follow.model";
 import { userModel } from "../../database/model/user.model";
 import { DatabaseRepository } from "../../database/repository/database.repository";
+import { notificationCenter } from "../notification/notification.service";
 
 export class FollowService {
   private readonly userRepo = new DatabaseRepository<IUser>(userModel);
@@ -52,6 +54,16 @@ export class FollowService {
       followerId: cleanFollowerId,
       followingId,
     } as IFollow);
+
+    await notificationCenter.create({
+      recipientId: followingId,
+      senderId: cleanFollowerId,
+      targetId: followingId,
+      targetType: "user",
+      type: NotificationType.FOLLOW,
+      title: "New follower",
+      body: "Someone started following you.",
+    });
 
     return follow;
   }

@@ -5,8 +5,13 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from "../../common/exceptions/error.exception";
-import { IComment } from "../../common/types/comment.type";
+import {
+  CommentTreeNode,
+  IComment,
+} from "../../common/types/comment.type";
+import { NotificationType } from "../../common/types/notification.type";
 import { IPost } from "../../common/types/post.type";
+import { notificationCenter } from "../notification/notification.service";
 import { CommentModel } from "../../database/model/comment.model";
 import { PostModel } from "../../database/model/post.model";
 import { DatabaseRepository } from "../../database/repository/database.repository";
@@ -47,12 +52,75 @@ export class CommentService {
     if (!post) {
       throw new NotFoundException("post not found");
     }
+    if (post.isDeleted) {
+      throw new NotFoundException("post not found");
+    }
+    if (post.allowComment === false) {
+      throw new BadRequestException("comments are not allowed on this post");
+    }
 
-    return this.commentRepo.create({
+    const comment = await this.commentRepo.create({
       postId: validPostId,
       userId: ownerId,
       content,
-    } as IComment);
+    });
+    const postOwnerId = (post.createdBy ?? post.userId).toString();
+    if (postOwnerId !== ownerId && comment._id) {
+      await notificationCenter.create({
+        recipientId: postOwnerId,
+        senderId: ownerId,
+        targetId: comment._id.toString(),
+        targetType: "comment",
+        type: NotificationType.COMMENT,
+        title: "New comment",
+        body: "Someone commented on your post.",
+      });
+    }
+    return comment;
+  }
+
+  public async createReply(
+    userId: string | undefined,
+    commentId: unknown,
+    content: string,
+  ) {
+    const ownerId = this.getUserId(userId);
+    const parentCommentId = this.getObjectId(commentId, "comment");
+    const parentComment = await this.commentRepo.findOne({
+      filter: { _id: parentCommentId },
+    });
+    if (!parentComment) {
+      throw new NotFoundException("comment not found");
+    }
+    const post = await this.postRepo.findOne({
+      filter: { _id: parentComment.postId, isDeleted: false },
+    });
+    if (!post) {
+      throw new NotFoundException("post not found");
+    }
+    if (post.allowComment === false) {
+      throw new BadRequestException("comments are not allowed on this post");
+    }
+
+    const reply = await this.commentRepo.create({
+      postId: parentComment.postId,
+      userId: ownerId,
+      parentCommentId,
+      content,
+    });
+    const recipientId = parentComment.userId.toString();
+    if (recipientId !== ownerId && reply._id) {
+      await notificationCenter.create({
+        recipientId,
+        senderId: ownerId,
+        targetId: reply._id.toString(),
+        targetType: "comment",
+        type: NotificationType.COMMENT_REPLY,
+        title: "New reply",
+        body: "Someone replied to your comment.",
+      });
+    }
+    return reply;
   }
 
   public async getPostComments(postId: unknown) {
@@ -63,10 +131,28 @@ export class CommentService {
     if (!post) {
       throw new NotFoundException("post not found");
     }
-    return this.commentRepo.findAll({
+    const comments = await this.commentRepo.findAll({
       filter: { postId: validPostId },
       sort: { createdAt: 1 },
     });
+    const nodes: CommentTreeNode[] = comments.map((comment) => ({
+      ...comment.toObject(),
+      replies: [],
+    }));
+    const nodesById = new Map(
+      nodes.map((comment) => [comment._id?.toString() ?? "", comment]),
+    );
+    const rootComments: CommentTreeNode[] = [];
+    for (const comment of nodes) {
+      const parentId = comment.parentCommentId?.toString();
+      const parent = parentId ? nodesById.get(parentId) : undefined;
+      if (parent) {
+        parent.replies.push(comment);
+      } else {
+        rootComments.push(comment);
+      }
+    }
+    return rootComments;
   }
 
   public async getCommentById(commentId: unknown) {
@@ -125,7 +211,6 @@ export class CommentService {
     }
 
     const isCommentOwner = comment.userId.toString() === requesterId;
-    let result;
     if (!isCommentOwner) {
       const post = await this.postRepo.findOne({
         filter: { _id: comment.postId },
@@ -138,20 +223,37 @@ export class CommentService {
           "only the comment owner or post owner can delete it",
         );
       }
-      result = await this.commentRepo.deleteOne({
-        _id: validCommentId,
-        postId: comment.postId,
-      });
-    } else {
-      result = await this.commentRepo.deleteOne({
-        _id: validCommentId,
-        userId: requesterId,
-      });
     }
 
+    const commentIds = [validCommentId];
+    let parentIds = [validCommentId];
+    while (parentIds.length > 0) {
+      const children = await this.commentRepo.findAll({
+        filter: {
+          postId: comment.postId,
+          parentCommentId: { $in: parentIds },
+        },
+        select: "_id",
+      });
+      const childIds = children
+        .map((child) => child._id?.toString())
+        .filter((id): id is string => Boolean(id) && !commentIds.includes(id));
+      if (childIds.length === 0) {
+        break;
+      }
+      commentIds.push(...childIds);
+      parentIds = childIds;
+    }
+    const result = await this.commentRepo.deleteMany({
+      _id: { $in: commentIds },
+      postId: comment.postId,
+    });
     if (!result.deletedCount) {
       throw new NotFoundException("comment not found");
     }
-    return { deletedCommentId: validCommentId };
+    return {
+      deletedCommentId: validCommentId,
+      deletedReplyCount: commentIds.length - 1,
+    };
   }
 }

@@ -35,4 +35,5 @@ export interface IPost {
   allowComment?: boolean;
   allowReactions?: boolean;
   isDeleted?: boolean;
+  createdBy?: Types.ObjectId;
 }
